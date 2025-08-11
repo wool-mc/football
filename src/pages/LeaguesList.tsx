@@ -1,10 +1,13 @@
-import type { FC } from 'react';
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { getLeagues } from '../services/api';
-import type { League } from '../types';
 
-const LeaguesList: FC = () => {
+import type { League } from '@/types';
+import { getErrorMessage } from '@/utils/getErrorMessage';
+
+import styles from './LeaguesList.module.css';
+import { getLeagues } from '../services/api';
+
+const LeaguesList = () => {
   const navigate = useNavigate();
   const [leagues, setLeagues] = useState<League[]>([]);
   const [loading, setLoading] = useState(true);
@@ -20,7 +23,7 @@ const LeaguesList: FC = () => {
         const response = await getLeagues();
         setLeagues(response.data.competitions || []);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Произошла ошибка');
+        setError(getErrorMessage(err));
       } finally {
         setLoading(false);
       }
@@ -38,9 +41,9 @@ const LeaguesList: FC = () => {
   };
 
   const filtredLeagues = leagues.filter(league =>
-            league.name.toLowerCase().includes(search.toLowerCase())        
+    league.name.toLowerCase().includes(search.toLowerCase()),
   );
-            
+
   if (loading) return <div>Загрузка...</div>;
   if (error) return <div>Ошибка: {error}</div>;
 
@@ -49,17 +52,19 @@ const LeaguesList: FC = () => {
       <input
         type="text"
         value={search}
-        onChange={(e) => handleSearch(e.target.value)}
+        onChange={e => handleSearch(e.target.value)}
         placeholder="Поиск лиги"
       />
-      <ul className='league-list'>
-        {filtredLeagues
-          .map(league => (
-            <li className='league' key={league.id} onClick={() => handleLeagueClick(league.id)}>
-              <img className="logo" src={league.emblem}></img> {league.name}
-            </li>
-          ))
-        }
+      <ul className={styles['league-list']}>
+        {filtredLeagues.map(league => (
+          <li
+            className={styles['league']}
+            key={league.id}
+            onClick={() => handleLeagueClick(league.id)}
+          >
+            <img className="logo" src={league.emblem}></img> {league.name}
+          </li>
+        ))}
       </ul>
     </div>
   );
